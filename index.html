@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Raspadinha Açaístel</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: radial-gradient(circle at top, #3a0f5a, #1c022b);
+  font-family: 'Poppins', sans-serif;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.card {
+  background: rgba(255,255,255,0.95);
+  width: 360px;
+  padding: 24px;
+  border-radius: 18px;
+  text-align: center;
+}
+
+.logo {
+  width: 90px;
+  margin-bottom: 10px;
+}
+
+h1 { font-weight: 800; }
+h1 span { color: #ffb300; }
+
+.subtitle {
+  font-weight: 600;
+  font-size: 14px;
+  margin-bottom: 15px;
+}
+
+.subtitle strong { color: #ffb300; }
+
+canvas {
+  width: 300px;
+  height: 180px;
+  border-radius: 16px;
+  background: linear-gradient(145deg, #ffcc66, #e6a800);
+  box-shadow: inset 0 3px 10px rgba(0,0,0,0.2);
+  cursor: pointer;
+}
+
+.scratch-wrapper { position: relative; margin-bottom: 18px; }
+
+.scratch-text {
+  position: absolute;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  font-weight: 800;
+  font-size: 18px;
+  color: #2b0a3d;
+}
+
+#prizeText h2 { color: #5a189a; }
+
+button {
+  background: #5a189a;
+  border: none;
+  border-bottom: 4px solid #3c096c;
+  color: #fff;
+  padding: 14px;
+  width: 100%;
+  border-radius: 12px;
+  font-weight: 800;
+  cursor: pointer;
+  margin-top: 8px;
+}
+
+.footer { margin-top: 10px; font-size: 12px; }
+</style>
+</head>
+
+<body>
+
+<div class="card">
+
+<img src="logo.png" class="logo">
+
+<h1><span>Raspadinha</span> Açaístel</h1>
+
+<div class="subtitle">
+  Raspe e concorra a <strong>Açaí grátis</strong><br>
+  <strong>1 chance por dia</strong>
+</div>
+
+<div class="scratch-wrapper">
+  <canvas id="scratch" width="300" height="180"></canvas>
+  <div class="scratch-text">RASPE AQUI</div>
+</div>
+
+<div id="prizeText"></div>
+
+<button id="btn">RASPE AQUI</button>
+
+<a id="whatsappBtn" target="_blank" style="display:none;">
+  <button>RESGATAR NO WHATSAPP</button>
+</a>
+
+<div class="footer">© Açaístel</div>
+
+</div>
+
+<script>
+
+const now = new Date();
+const today = now.toLocaleDateString();
+const hour = now.toLocaleTimeString();
+
+const lastPlay = localStorage.getItem("lastPlay");
+const btn = document.getElementById("btn");
+const prizeText = document.getElementById("prizeText");
+
+if (lastPlay === today) {
+  btn.disabled = true;
+  prizeText.innerHTML = "<h3>Você já jogou hoje 😅<br>Volte amanhã!</h3>";
+}
+
+let plays = parseInt(localStorage.getItem("plays") || 0);
+
+const normalPrizes = [
+  "🥤 1 Açaí de 250ml",
+  "🥤 1 Açaí de 300ml",
+  "🥤 1 Açaí de 400ml",
+  "🎁 14% OFF + Entrega Grátis (300ml)",
+  "🎁 11% OFF + Entrega Grátis (500ml)",
+  "🎁 8% OFF + Entrega Grátis (700ml)",
+  "❌ Não foi dessa vez"
+];
+
+let prize;
+
+if (plays % 12 === 0) {
+  prize = "🎉 Parabéns! Você ganhou 1 Açaí de 250ml";
+}
+else if (plays % 12 === 5) {
+  prize = "🎉 Parabéns! Você ganhou 1 Açaí de 250ml";
+}
+else if (plays % 12 === 9) {
+  prize = normalPrizes[Math.floor(Math.random() * normalPrizes.length)];
+}
+else {
+  prize = normalPrizes[Math.floor(Math.random() * normalPrizes.length)];
+}
+
+const canvas = document.getElementById("scratch");
+const ctx = canvas.getContext("2d");
+
+ctx.fillStyle = "#ffcc66";
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+let drawing = false;
+
+function scratch(e) {
+  if (!drawing) return;
+
+  const rect = canvas.getBoundingClientRect();
+  const x = (e.touches ? e.touches[0].clientX : e.clientX) - rect.left;
+  const y = (e.touches ? e.touches[0].clientY : e.clientY) - rect.top;
+
+  ctx.globalCompositeOperation = "destination-out";
+  ctx.beginPath();
+  ctx.arc(x, y, 18, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+canvas.addEventListener("mousedown", () => drawing = true);
+canvas.addEventListener("mouseup", () => drawing = false);
+canvas.addEventListener("mousemove", scratch);
+
+canvas.addEventListener("touchstart", () => drawing = true);
+canvas.addEventListener("touchend", () => drawing = false);
+canvas.addEventListener("touchmove", scratch);
+
+btn.addEventListener("click", () => {
+
+  const codigo = Math.floor(100000 + Math.random() * 900000);
+
+  prizeText.innerHTML = `
+    <h2>${prize}</h2>
+    <p><strong>Data:</strong> ${today}</p>
+    <p><strong>Hora:</strong> ${hour}</p>
+    <p><strong>Código:</strong> ${codigo}</p>
+  `;
+
+  localStorage.setItem("plays", plays + 1);
+  localStorage.setItem("lastPlay", today);
+
+  const numero = "5577981570174";
+
+  const mensagem = `Olá, ganhei na raspadinha Açaístel!
+
+${prize}
+Data: ${today}
+Hora: ${hour}
+Código: ${codigo}
+
+Quero resgatar 🙂`;
+
+  const link = `https://wa.me/${numero}?text=${encodeURIComponent(mensagem)}`;
+
+  const whatsappBtn = document.getElementById("whatsappBtn");
+  whatsappBtn.href = link;
+  whatsappBtn.style.display = "block";
+});
+
+</script>
+
+</body>
+</html>
